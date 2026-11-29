@@ -1,12 +1,12 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import css from "./UpdateUserProfile.module.css";
-import { getMe } from "@/services/auth";
-import { useForm } from "react-hook-form";
+
 import { refreshMyProfile } from "@/services/users";
 import { UserUpDateBody } from "@/types/users";
+import { useAuthStore } from "@/stores/auth";
 
 interface UserProfileData {
   firstName: string;
@@ -25,26 +25,29 @@ interface ProfileFormInputs {
 
 const UpdateUserProfile = () => {
   const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
 
-  const {
-    data: user,
-    isLoading,
-    isError,
-  } = useQuery<UserProfileData>({
-    queryKey: ["user"],
-    queryFn: getMe,
-  });
+  // const { register, handleSubmit, reset } = useForm<ProfileFormInputs>();
+  // useEffect(() => {
+  //   if (user) {
+  //     reset({
+  //       firstName: user.firstName || "",
+  //       lastName: user.lastName || "",
+  //       phone: user.phone || "",
+  //     });
+  //   }
+  // }, [user, reset]);
 
-  const { register, handleSubmit, reset } = useForm<ProfileFormInputs>();
-  useEffect(() => {
-    if (user) {
-      reset({
-        firstName: user.firstName || "",
-        lastName: user.lastName || "",
-        phone: user.phone || "",
-      });
+  const handleSubmit = async (formData: FormData) => { 
+    const data = {
+      firstName: formData.get("firstName") as string,
+      lastName: formData.get("lastName") as string,
+      email:formData.get("email") as string,
+        phone: formData.get("phone") as string,
+      role: formData.get("role") as string,
+      createdAt: formData.get("createdAt") as string;
     }
-  }, [user, reset]);
+  };
 
   const mutation = useMutation({
     mutationFn: (updateData: ProfileFormInputs) =>
@@ -63,13 +66,6 @@ const UpdateUserProfile = () => {
     mutation.mutate(data);
   };
 
-  if (isLoading)
-    return <div className={css.loading}>Завантаження профілю...</div>;
-  if (isError)
-    return (
-      <div className={css.error}>Не вдалося завантажити дані профілю.</div>
-    );
-
   const registrationDate = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString("uk-UA", {
         year: "numeric",
@@ -82,7 +78,7 @@ const UpdateUserProfile = () => {
     <div className={css.profileContainer}>
       <h2 className={css.profileTitle}>Мій профіль</h2>
 
-      <form onSubmit={handleSubmit(onSubmit)} className={css.profileForm}>
+      <form action={handleSubmit} className={css.profileForm}>
         <div className={css.inputGroup}>
           <label htmlFor="firstName">Ім’я</label>
           <input

@@ -1,30 +1,18 @@
 "use client";
 import css from "./MyProfile.module.css";
-import { useQuery } from "@tanstack/react-query";
-import { getMe } from "@/services/auth";
+
 import Link from "next/link";
+import { useAuthStore } from "@/stores/auth";
 
 const MyProfile = () => {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["user"],
-    queryFn: () => getMe(),
-  });
-  console.log(data);
+  const user = useAuthStore((s) => s.user);
 
-  if (isLoading) {
-    return <div className={css.myProfile}>Завантаження профілю...</div>;
-  }
-
-  if (isError) {
-    return <div className={css.myProfile}>Не вдалося завантажити дані.</div>;
-  }
-
-  const firstName = data?.user.firstName || "Не вказано";
-  const lastName = data?.user.lastName || "Не вказано";
-  const userEmail = data?.user.email || "Не вказано";
-  const userPhone = data?.user.phone || "Не вказано";
-  const addUserAt = data?.user.createdAt
-    ? new Date(data.user.createdAt).toLocaleDateString("uk-UA")
+  const firstName = user?.firstName || "Не вказано";
+  const lastName = user?.lastName || "Не вказано";
+  const userEmail = user?.email || "Не вказано";
+  const userPhone = user?.phone || "Не вказано";
+  const addUserAt = user?.createdAt
+    ? new Date(user?.createdAt).toLocaleDateString("uk-UA")
     : "Не вказано";
   return (
     <div className={css["myProfile"]}>
